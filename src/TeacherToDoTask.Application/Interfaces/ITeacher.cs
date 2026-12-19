@@ -1,4 +1,5 @@
 ﻿using TeacherToDoTask.Domain.Enums;
+using TeacherToDoTask.Application.Contracts;
 
 namespace TeacherToDoTask.Application.Interfaces
 {
