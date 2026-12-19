@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TeacherToDoTask.Domain.Enums;
 
-namespace TeacherToDoTask.Application.Interfaces
+namespace TeacherToDoTask.Application.Contracts
 {
     public class TaskResult
     {
