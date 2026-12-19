@@ -51,6 +51,13 @@ namespace TeacherToDoTask.Domain.Entities
                     nameof(description));
             }
 
+            if (!Enum.IsDefined(typeof(SubjectType), subject))
+            {
+                throw new ArgumentException(
+                    "Invalid task subject.",
+                    nameof(subject));
+            }
+
             Id = Guid.NewGuid();
             StudentId = studentId;
             Title = title;
