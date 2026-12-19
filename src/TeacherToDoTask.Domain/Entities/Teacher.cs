@@ -24,6 +24,13 @@ namespace TeacherToDoTask.Domain.Entities
                     nameof(name));
             }
 
+            if (!Enum.IsDefined(typeof(SubjectType), subject))
+            {
+                throw new ArgumentException(
+                    "Invalid teacher specialization.",
+                    nameof(subject));
+            }
+
             Id = Guid.NewGuid();
             Name = name;
             Subject = subject;
