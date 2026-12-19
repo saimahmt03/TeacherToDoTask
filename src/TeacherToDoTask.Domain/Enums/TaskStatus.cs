@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 
 namespace TeacherToDoTask.Domain.Enums
 {
-    internal class TaskStatus
+    public enum TaskStatus
     {
+        Pending = 1,
+        Assigned = 2,
+        InProgress = 3,
+        Completed = 4,
+        Failed = 5
     }
 }
