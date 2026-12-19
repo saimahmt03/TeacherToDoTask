@@ -3,28 +3,25 @@ using TeacherToDoTask.Domain.Enums;
 
 namespace TeacherToDoTask.Application.Teachers
 {
-    public class TeacherRegistry :  ITeacherRegistry
+    public class TeacherRegistry : ITeacherRegistry
     {
-        private readonly Dictionary<SubjectType, ITeacher> _teachers;
+        private readonly IEnumerable<ITeacher> _teachers;
 
         public TeacherRegistry(IEnumerable<ITeacher> teachers)
         {
-            _teachers = new Dictionary<SubjectType, ITeacher>();
-
-            foreach (ITeacher teacher in teachers)
-            {
-                _teachers.Add(teacher.Subject, teacher);
-            }
+            _teachers = teachers;
         }
 
         public ITeacher GetTeacher(SubjectType subject)
         {
-            if (_teachers.TryGetValue(subject, out ITeacher? teacher))
+            ITeacher? teacher = _teachers.FirstOrDefault(teacher => teacher.Subject == subject);
+
+            if (teacher == null)
             {
-                return teacher;
+                throw new InvalidOperationException($"No teacher available for subject: {subject}");
             }
 
-            throw new InvalidOperationException($"No teacher is registered for subject: {subject}");
+            return teacher;
         }
     }
 }
