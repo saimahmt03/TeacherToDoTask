@@ -5,46 +5,27 @@ namespace TeacherToDoTask.Application.Teachers
 {
     public class PrincipalTeacher : IPrincipalTeacher
     {
-        private readonly ITeacherRegistry _teacherRegistry;
+        private readonly ITaskDispatcher _taskDispatcher;
 
-        public PrincipalTeacher(ITeacherRegistry teacherRegistry)
+        public PrincipalTeacher(ITaskDispatcher taskDispatcher)
         {
-            _teacherRegistry = teacherRegistry;
+            _taskDispatcher = taskDispatcher;
         }
 
-        public async Task<TaskResult> AssignAndProcessAsync(TeacherToDoTask.Domain.Entities.Task task, CancellationToken cancellationToken)
+        public async Task<TaskResult> AssignAndProcessAsync(
+            TeacherToDoTask.Domain.Entities.Task task,
+            CancellationToken cancellationToken)
         {
+            ArgumentNullException.ThrowIfNull(task);
+
             cancellationToken.ThrowIfCancellationRequested();
 
-            // Find the appropriate subject teacher.
-            ITeacher teacher = _teacherRegistry.GetTeacher(task.Subject);
+            // Delegate task processing to the Task Dispatcher.
+            TaskResult result = await _taskDispatcher.DispatchAsync(
+                task,
+                cancellationToken);
 
-            // Update the task status.
-            task.Assign();
-            task.Start();
-
-            try
-            {
-                // Delegate the assignment to the selected teacher.
-                TaskResult result = await teacher.ProcessAsync(task, cancellationToken);
-
-                // Update the task based on the teacher's result.
-                if (result.IsSuccessful)
-                {
-                    task.Complete();
-                }
-                else
-                {
-                    task.Fail();
-                }
-
-                return result;
-            }
-            catch
-            {
-                task.Fail();
-                throw;
-            }
+            return result;
         }
     }
 }

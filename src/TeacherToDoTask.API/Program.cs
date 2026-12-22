@@ -6,8 +6,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
+builder.Services.AddScoped<IPrincipalTeacher, PrincipalTeacher>();
 builder.Services.AddScoped<ITeacherRegistry, TeacherRegistry>();
+
+// Task Dispatcher
 builder.Services.AddScoped<ITaskDispatcher, TaskDispatcher>();
+
+// Specialized Teachers
 builder.Services.AddScoped<ITeacher, MathTeacher>();
 builder.Services.AddScoped<ITeacher, EnglishTeacher>();
 builder.Services.AddScoped<ITeacher, LiteratureTeacher>();

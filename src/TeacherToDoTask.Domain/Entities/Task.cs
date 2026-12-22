@@ -69,22 +69,57 @@ namespace TeacherToDoTask.Domain.Entities
 
         public void Assign()
         {
+            if (Status != TaskStatus.Pending)
+            {
+                throw new InvalidOperationException(
+                    "Only pending tasks can be assigned.");
+            }
+
             Status = TaskStatus.Assigned;
         }
 
         public void Start()
         {
+            if (Status != TaskStatus.Assigned)
+            {
+                throw new InvalidOperationException(
+                    "Only assigned tasks can be started.");
+            }
+
             Status = TaskStatus.InProgress;
         }
 
         public void Complete()
         {
+            if (Status != TaskStatus.InProgress)
+            {
+                throw new InvalidOperationException(
+                    "Only tasks in progress can be completed.");
+            }
+
             Status = TaskStatus.Completed;
         }
 
         public void Fail()
         {
+            if (Status != TaskStatus.InProgress)
+            {
+                throw new InvalidOperationException(
+                    "Only tasks in progress can be marked as failed.");
+            }
+
             Status = TaskStatus.Failed;
+        }
+
+        public void Cancel()
+        {
+            if (Status != TaskStatus.InProgress)
+            {
+                throw new InvalidOperationException(
+                    "Only tasks in progress can be cancelled.");
+            }
+
+            Status = TaskStatus.Cancelled;
         }
     }
 }
