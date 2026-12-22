@@ -1,6 +1,84 @@
 @TeacherToDoTask.API_HostAddress = http://localhost:5022
 
-GET {{TeacherToDoTask.API_HostAddress}}/weatherforecast/
+### Create Mathematics Task
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
 Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "Algebra Assignment",
+    "description": "Solve the given algebraic equations.",
+    "subject": 1
+}
+###
+
+### English Teacher
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "English Grammar Assignment",
+    "description": "Identify the nouns, verbs, and adjectives in the given paragraph.",
+    "subject": 2
+}
+
+###
+
+### Literature Teacher
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "Literary Analysis",
+    "description": "Analyze the main themes, characters, and symbolism in the assigned short story.",
+    "subject": 3
+}
+
+###
+
+### History Teacher
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "Philippine History Assignment",
+    "description": "Explain the significance of the Philippine Revolution of 1896.",
+    "subject": 4
+}
+
+###
+
+### Filipino Teacher
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "Pagsusuri ng Panitikan",
+    "description": "Ipaliwanag ang pangunahing tema at aral ng kuwentong binasa.",
+    "subject": 5
+}
+
+###
+
+### Science Teacher
+POST {{TeacherToDoTask.API_HostAddress}}/api/tasks
+Content-Type: application/json
+Accept: application/json
+
+{
+    "studentId": "a1b2c3d4-e5f6-7890-abcd-123456789012",
+    "title": "Science Assignment",
+    "description": "Explain the process of photosynthesis and its importance to plants.",
+    "subject": 6
+}
 
 ###
