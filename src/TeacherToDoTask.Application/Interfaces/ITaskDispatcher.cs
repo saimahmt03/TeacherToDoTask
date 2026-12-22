@@ -1,5 +1,4 @@
 ﻿using TeacherToDoTask.Application.Contracts;
-using TeacherToDoTask.Domain.Entities;
 
 namespace TeacherToDoTask.Application.Interfaces
 {

@@ -1,6 +1,5 @@
 ﻿using TeacherToDoTask.Application.Contracts;
 using TeacherToDoTask.Application.Interfaces;
-using TeacherToDoTask.Domain.Entities;
 
 namespace TeacherToDoTask.Application.Orchestration
 {
@@ -13,8 +12,14 @@ namespace TeacherToDoTask.Application.Orchestration
             _teacherRegistry = teacherRegistry;
         }
 
-        public async Task<TaskResult> DispatchAsync(TeacherToDoTask.Domain.Entities.Task task, CancellationToken cancellationToken)
+        public async Task<TaskResult> DispatchAsync(
+            TeacherToDoTask.Domain.Entities.Task task,
+            CancellationToken cancellationToken)
         {
+            ArgumentNullException.ThrowIfNull(task);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
             // Step 1: Find the appropriate teacher.
             ITeacher teacher = _teacherRegistry.GetTeacher(task.Subject);
 
@@ -26,8 +31,10 @@ namespace TeacherToDoTask.Application.Orchestration
 
             try
             {
-                // Step 4: Delegate the task to the teacher.
-                TaskResult result = await teacher.ProcessAsync(task, cancellationToken);
+                // Step 4: Delegate processing to the teacher.
+                TaskResult result = await teacher.ProcessAsync(
+                    task,
+                    cancellationToken);
 
                 // Step 5: Update task status.
                 if (result.IsSuccessful)
@@ -41,6 +48,12 @@ namespace TeacherToDoTask.Application.Orchestration
 
                 // Step 6: Return the teacher's result.
                 return result;
+            }
+            catch (OperationCanceledException)
+            {
+                task.Cancel();
+
+                throw;
             }
             catch
             {

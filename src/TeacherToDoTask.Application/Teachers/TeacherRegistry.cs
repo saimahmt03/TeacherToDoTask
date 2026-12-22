@@ -9,6 +9,8 @@ namespace TeacherToDoTask.Application.Teachers
 
         public TeacherRegistry(IEnumerable<ITeacher> teachers)
         {
+            ArgumentNullException.ThrowIfNull(teachers);
+
             _teachers = teachers;
         }
 
