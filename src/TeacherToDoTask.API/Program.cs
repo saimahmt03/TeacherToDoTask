@@ -1,15 +1,22 @@
+using System;
 using System.Threading;
+using Microsoft.Extensions.Options;
 using TeacherToDoTask.API.Contracts.Requests;
+using TeacherToDoTask.Application.Contracts;
 using TeacherToDoTask.Application.Interfaces;
 using TeacherToDoTask.Application.Orchestration;
 using TeacherToDoTask.Application.Teachers;
 using TeacherToDoTask.Domain.Enums;
+using TeacherToDoTask.Infrastructure.AI.Foundry;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
+// Principal Teacher
 builder.Services.AddScoped<IPrincipalTeacher, PrincipalTeacher>();
+
+// Teacher Registry
 builder.Services.AddScoped<ITeacherRegistry, TeacherRegistry>();
 
 // Task Dispatcher
@@ -23,16 +30,49 @@ builder.Services.AddScoped<ITeacher, HistoryTeacher>();
 builder.Services.AddScoped<ITeacher, FilipinoTeacher>();
 builder.Services.AddScoped<ITeacher, ScienceTeacher>();
 
+// Microsoft Foundry Configuration
+builder.Services
+    .AddOptions<FoundryAIOptions>()
+    .Bind(builder.Configuration.GetSection("AIProviders:Foundry"))
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.Endpoint),
+        "Foundry endpoint is required.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.DeploymentName),
+        "Foundry deployment name is required.")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.ApiKey),
+        "Foundry API key is required.")
+    .ValidateOnStart();
+
+// Microsoft Foundry HttpClient
+builder.Services.AddHttpClient<FoundryAIModelService>(
+    (serviceProvider, httpClient) =>
+    {
+        IOptions<FoundryAIOptions> options =
+            serviceProvider.GetRequiredService<IOptions<FoundryAIOptions>>();
+
+        httpClient.BaseAddress = new Uri(options.Value.Endpoint);
+    });
+
+// Register Foundry as the current AI provider
+builder.Services.AddTransient<IAIModelService>(
+    serviceProvider =>
+        serviceProvider.GetRequiredService<FoundryAIModelService>());
+
 var app = builder.Build();
 
-// OpenAPI configuration
+// OpenAPI Configuration
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-// Register API endpoint
-app.MapPost("/api/tasks", async (CreateTaskRequest request, IPrincipalTeacher principalTeacher, CancellationToken cancellationToken) =>
+// Create Task Endpoint
+app.MapPost("/api/tasks", async (
+    CreateTaskRequest request,
+    IPrincipalTeacher principalTeacher,
+    CancellationToken cancellationToken) =>
 {
     // Step 1: Validate the incoming request.
     if (request.StudentId == Guid.Empty)
@@ -81,6 +121,26 @@ app.MapPost("/api/tasks", async (CreateTaskRequest request, IPrincipalTeacher pr
         cancellationToken);
 
     // Step 4: Return the processing result.
+    return Results.Ok(result);
+});
+
+// Microsoft Foundry Test Endpoint
+app.MapPost("/api/ai/foundry/test", async (
+    IAIModelService aiModelService,
+    CancellationToken cancellationToken) =>
+{
+    string systemPrompt =
+        "You are a helpful educational assistant.";
+
+    string userPrompt =
+        "Explain what an algebraic equation is in simple terms.";
+
+    AIModelResponse result =
+        await aiModelService.GenerateResponseAsync(
+            systemPrompt,
+            userPrompt,
+            cancellationToken);
+
     return Results.Ok(result);
 });
 
